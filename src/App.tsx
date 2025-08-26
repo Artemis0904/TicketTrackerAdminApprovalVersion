@@ -21,6 +21,7 @@ import EngineerDashboard from "./pages/EngineerDashboard";
 import Returns from "./pages/Returns";
 import EngineerReports from "./pages/EngineerReports";
 import ProtectedRoute from "./components/ProtectedRoute";
+import ApproveUser from "./pages/ApproveUser";
 
 const queryClient = new QueryClient();
 
@@ -97,6 +98,9 @@ const App = () => (
                 </Layout>
               </ProtectedRoute>
             } />
+            
+            {/* Approval Route */}
+            <Route path="/approve-user" element={<ApproveUser />} />
             
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />

@@ -86,7 +86,37 @@ const SignUp = ({ onBackToLogin }: SignUpProps) => {
       return;
     }
 
-    toast({ title: 'Check your email', description: 'We sent you a confirmation link to complete sign up.' });
+    // Send admin notification
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/notify-admin-signup`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
+          },
+          body: JSON.stringify({
+            user_id: user.id,
+            user_email: data.email,
+            username: data.username,
+            department: normalizeDepartment(data.department),
+            zone: data.zone,
+          }),
+        });
+
+        if (!response.ok) {
+          console.error('Failed to send admin notification');
+        }
+      }
+    } catch (err) {
+      console.error('Error sending admin notification:', err);
+    }
+
+    toast({ 
+      title: 'Registration Submitted', 
+      description: 'Your registration has been submitted and is pending admin approval. You will be notified once approved.' 
+    });
     onBackToLogin();
   };
   return (

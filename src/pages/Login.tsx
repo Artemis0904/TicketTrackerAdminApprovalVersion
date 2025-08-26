@@ -39,16 +39,31 @@ const Login = () => {
       return;
     }
 
-    // Fetch profile to route by department
+    // Fetch profile to check approval status and route by department
     const { data: profile } = await supabase
       .from('profiles')
-      .select('username, department')
+      .select('username, department, is_approved')
       .eq('id', signInData.session.user.id)
       .maybeSingle();
 
-    if (profile?.username) localStorage.setItem('currentUser', profile.username);
+    if (!profile) {
+      toast({ title: 'Profile not found', description: 'Please contact support.', variant: 'destructive' });
+      return;
+    }
 
-    const dept = profile?.department as 'engineer' | 'regional_manager' | 'store_manager' | 'admin' | undefined;
+    // Check if user is approved
+    if (!profile.is_approved) {
+      toast({ 
+        title: 'Account Pending Approval', 
+        description: 'Your account is still pending admin approval. You will be notified once approved.', 
+        variant: 'destructive' 
+      });
+      return;
+    }
+
+    if (profile.username) localStorage.setItem('currentUser', profile.username);
+
+    const dept = profile.department as 'engineer' | 'regional_manager' | 'store_manager' | 'admin' | undefined;
     if (dept === 'store_manager') window.location.href = '/store-manager/dashboard';
     else if (dept === 'regional_manager') window.location.href = '/regional-manager/dashboard';
     else if (dept === 'engineer') window.location.href = '/engineer-dashboard';
